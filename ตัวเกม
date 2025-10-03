@@ -1,0 +1,125 @@
+#python 3.8 UP!!!!
+import pygame # pip install pygame
+import random
+import time
+
+# เริ่มต้น Pygame
+pygame.init()
+
+# ขนาดของหน้าต่างเกม
+window_x = 720
+window_y = 480
+
+# กำหนดสีต่าง ๆ
+black = pygame.Color(0, 0, 0)
+white = pygame.Color(255, 255, 255)
+red = pygame.Color(255, 0, 0)
+green = pygame.Color(0, 255, 0)
+yellow = pygame.Color(255, 255, 0)
+
+# ความเร็วของงู
+snake_speed = 15
+
+# ตั้งค่าหน้าต่างเกม
+pygame.display.set_caption('Snake Game')
+game_window = pygame.display.set_mode((window_x, window_y))
+
+# ควบคุม FPS (frames per second)
+fps = pygame.time.Clock()
+
+# ตำแหน่งเริ่มต้นและตัวงู
+snake_position = [100, 50]
+snake_body = [[100, 50], [90, 50], [80, 50], [70, 50]]
+
+# ตำแหน่งของผลไม้
+fruit_position = [random.randrange(1, (window_x // 10)) * 10,
+                  random.randrange(1, (window_y // 10)) * 10]
+fruit_spawn = True
+
+# ทิศทางเริ่มต้นของงู
+direction = 'RIGHT'
+change_to = direction
+
+# คะแนนเริ่มต้น
+score = 0
+
+# ฟังก์ชันแสดงคะแนน
+def show_score(color, font, size):
+    score_font = pygame.font.SysFont(font, size)
+    score_surface = score_font.render('Score : ' + str(score), True, color)
+    score_rect = score_surface.get_rect()
+    game_window.blit(score_surface, score_rect)
+
+# ฟังก์ชันจบเกม
+def game_over():
+    my_font = pygame.font.SysFont('times new roman', 50)
+    game_over_surface = my_font.render('Your Score is : ' + str(score), True, red)
+    game_over_rect = game_over_surface.get_rect()
+    game_over_rect.midtop = (window_x / 2, window_y / 4)
+    game_window.blit(game_over_surface, game_over_rect)
+    pygame.display.flip()
+    time.sleep(2)
+    pygame.quit()
+    quit()
+
+    # ลูปหลักของเกม
+while True:
+    # การจัดการ Event การกดปุ่ม
+    for event in pygame.event.get():
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_UP and direction != 'DOWN':
+                direction = 'UP'
+            if event.key == pygame.K_DOWN and direction != 'UP':
+                direction = 'DOWN'
+            if event.key == pygame.K_LEFT and direction != 'RIGHT':
+                direction = 'LEFT'
+            if event.key == pygame.K_RIGHT and direction != 'LEFT':
+                direction = 'RIGHT'
+
+    # อัปเดตทิศทางตามการกดปุ่ม
+    if direction == 'UP':
+        snake_position[1] -= 10
+    if direction == 'DOWN':
+        snake_position[1] += 10
+    if direction == 'LEFT':
+        snake_position[0] -= 10
+    if direction == 'RIGHT':
+        snake_position[0] += 10
+
+    # mechanic การเพิ่มหางงูเมื่อกินอาหาร
+    snake_body.insert(0, list(snake_position))
+    if snake_position == fruit_position:
+        score += 10
+        fruit_spawn = False
+    else:
+        snake_body.pop()
+
+    if not fruit_spawn:
+        fruit_position = [random.randrange(1, (window_x // 10)) * 10,
+                          random.randrange(1, (window_y // 10)) * 10]
+    fruit_spawn = True
+
+    # เติมหน้าต่างเกมด้วยสีดำ
+    game_window.fill(black)
+
+    # Draw ตัวงูและอาหาร
+    for pos in snake_body:
+        pygame.draw.rect(game_window, green, pygame.Rect(pos[0], pos[1], 10, 10))
+    pygame.draw.rect(game_window, yellow, pygame.Rect(fruit_position[0], fruit_position[1], 10, 10))
+
+    # ตรวจสอบว่าหัวงูชนขอบหน้าต่างหรือตัวเองหรือไม่
+    if (snake_position[0] < 0 or snake_position[0] >= window_x or
+        snake_position[1] < 0 or snake_position[1] >= window_y):
+        game_over()
+    for block in snake_body[1:]:
+        if snake_position == block:
+            game_over()
+
+    # แสดงคะแนนอย่างต่อเนื่อง
+    show_score(white, 'times new roman', 20)
+
+    # อัปเดตหน้าจอเกม
+    pygame.display.update()
+
+    # ควบคุม FPS
+    fps.tick(snake_speed)
